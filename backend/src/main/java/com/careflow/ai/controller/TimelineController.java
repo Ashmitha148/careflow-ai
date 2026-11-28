@@ -67,10 +67,12 @@ public class TimelineController {
     @PostMapping("/{eventId}/correction")
     @PreAuthorize("hasAnyRole('DOCTOR','NURSE','ADMIN')")
     public TimelineEventResponse correctEvent(
+            @PathVariable UUID patientId,
             @PathVariable UUID eventId,
             @RequestParam String correctionDescription) {
 
         return timelineService.correctEvent(
+                patientId,
                 eventId,
                 correctionDescription
         );

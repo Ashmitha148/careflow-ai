@@ -144,4 +144,28 @@ public class TimelineAndPatientIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", isA(java.util.List.class)));
     }
+
+    @Test
+    void testCorrectEventSuccess() throws Exception {
+        String eventId = "e1111111-2222-2222-2222-222222222222";
+        mockMvc.perform(post("/api/patients/" + ELEANOR_ID + "/timeline/" + eventId + "/correction")
+                        .contextPath("/api")
+                        .param("correctionDescription", "Nurse re-checked BP manually: 140/90 mmHg")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.correctsEventId").value(eventId))
+                .andExpect(jsonPath("$.patientId").value(ELEANOR_ID));
+    }
+
+    @Test
+    void testCrossPatientCorrectionFails() throws Exception {
+        String eventId = "e1111111-2222-2222-2222-222222222222"; // Belongs to ELEANOR
+        String otherPatientId = "a2222222-2222-2222-2222-222222222222"; // Robert Thorne
+        mockMvc.perform(post("/api/patients/" + otherPatientId + "/timeline/" + eventId + "/correction")
+                        .contextPath("/api")
+                        .param("correctionDescription", "Tampered cross-patient correction attempt")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_ARGUMENT"));
+    }
 }

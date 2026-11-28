@@ -18,6 +18,7 @@ import com.careflow.ai.repository.TimelineEventRepository;
 import com.careflow.ai.repository.UserRepository;
 import com.careflow.ai.security.PatientAuthorizationService;
 import com.careflow.ai.websocket.RealtimeEventPublisher;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -79,12 +80,29 @@ public class TimelineService {
     public TimelineEventResponse correctEvent(UUID correctsEventId,
                                               String correctionDescription) {
         TimelineEvent original = timelineEventRepository.findById(correctsEventId)
-                .orElseThrow(() -> new RuntimeException("Timeline event not found: " + correctsEventId));
+                .orElseThrow(() -> new EntityNotFoundException("Timeline event not found: " + correctsEventId));
+
+        return correctEvent(original.getPatient().getId(), correctsEventId, correctionDescription);
+    }
+
+    @Transactional
+    public TimelineEventResponse correctEvent(UUID patientId,
+                                              UUID correctsEventId,
+                                              String correctionDescription) {
+        TimelineEvent original = timelineEventRepository.findById(correctsEventId)
+                .orElseThrow(() -> new EntityNotFoundException("Timeline event not found: " + correctsEventId));
+
+        if (!original.getPatient().getId().equals(patientId)) {
+            throw new IllegalArgumentException("Cross-patient correction mismatch: event "
+                    + correctsEventId + " does not belong to patient " + patientId);
+        }
+
+        patientAuthorizationService.ensurePatientAccess(patientId);
 
         User actor = resolveCurrentUser();
 
         return appendEvent(
-                original.getPatient().getId(),
+                patientId,
                 original.getEventType(),
                 correctionDescription,
                 actor.getId(),
