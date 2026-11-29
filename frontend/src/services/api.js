@@ -21,6 +21,21 @@ import {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 
+// Short-lived access token kept in memory only (never localStorage) to mitigate XSS.
+let inMemoryAccessToken = null;
+
+export function getAccessToken() {
+  return inMemoryAccessToken;
+}
+
+export function setAccessToken(token) {
+  inMemoryAccessToken = token || null;
+}
+
+export function clearAccessToken() {
+  inMemoryAccessToken = null;
+}
+
 export function isDemoModeEnabled() {
   return (
     import.meta.env.VITE_DEMO_MODE === "true" ||
@@ -39,7 +54,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("careflow_token");
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -547,12 +562,12 @@ api.interceptors.response.use(
         );
         const newToken = res.data.token;
         if (newToken) {
-          localStorage.setItem("careflow_token", newToken);
+          setAccessToken(newToken);
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
           return api(originalRequest);
         }
       } catch {
-        localStorage.removeItem("careflow_token");
+        clearAccessToken();
         localStorage.removeItem("careflow_user");
         window.location.href = "/login";
       }

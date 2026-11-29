@@ -19,9 +19,9 @@ CareFlow AI is engineered following defence-in-depth principles with privacy-sco
 - Administrative actions (audit logs, hospital onboarding) require `ROLE_ADMIN`.
 
 ### 2.2 Token Management & Session Security
-- **Access Tokens**: Short-lived (15-minute) JSON Web Tokens (JWT) sent via `Authorization: Bearer <token>`, paired with a Content Security Policy (CSP) in `frontend/index.html`.
-- **HttpOnly Refresh Cookies**: Long-lived (7-day) refresh tokens are issued by `AuthController` as `HttpOnly; SameSite=Lax` cookies (`careflow_refresh_token` scoped to `/api/auth`) so browser JavaScript cannot read them via XSS.
-- Server-side rotation and reuse detection on every refresh request (`V8__refresh_token_rotation.sql`).
+- **In-Memory Access Tokens**: Short-lived (15-minute) JSON Web Tokens (JWT) are kept strictly in JavaScript memory (`getAccessToken()` / `setAccessToken()`, never `localStorage`) and sent via `Authorization: Bearer <token>`, paired with a Content Security Policy (CSP) in `frontend/index.html`.
+- **HttpOnly Refresh Cookies**: Long-lived (7-day) refresh tokens are issued exclusively via `HttpOnly; SameSite=Lax` cookies (`careflow_refresh_token` scoped to `/api/auth`, `Secure` on HTTPS behind `forward-headers-strategy: framework`) and omitted from JSON bodies.
+- **Server-Side Rotation & Logout Revocation**: Refresh tokens rotate with reuse detection (`V8__refresh_token_rotation.sql`), and `POST /api/auth/logout` revokes the token family server-side immediately.
 - `/actuator/health` is the only public Actuator endpoint; `/actuator/prometheus`, `/actuator/metrics`, and other operational endpoints require `ROLE_ADMIN` (with dedicated HTTP Basic credentials for `/actuator/prometheus`). `/h2-console/**` is disabled outside the `dev` profile.
 
 ### 2.3 AI Safety & Grounding

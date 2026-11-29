@@ -1,10 +1,17 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import api, { isDemoModeEnabled, normalizeNamesInResponse } from "./api";
+import api, {
+  clearAccessToken,
+  getAccessToken,
+  isDemoModeEnabled,
+  normalizeNamesInResponse,
+  setAccessToken,
+} from "./api";
 import { logout } from "./auth";
 
 describe("API client, Demo Mode gating, and Auth helpers", () => {
   beforeEach(() => {
     localStorage.clear();
+    clearAccessToken();
   });
 
   it("disables demo mode by default when flag is absent", () => {
@@ -16,24 +23,26 @@ describe("API client, Demo Mode gating, and Auth helpers", () => {
     expect(isDemoModeEnabled()).toBe(true);
   });
 
-  it("clears JWT tokens, user state, and demo mode flag on logout", () => {
-    localStorage.setItem("careflow_token", "jwt-123");
+  it("clears in-memory access token, user state, and demo mode flag on logout", () => {
+    setAccessToken("jwt-123");
     localStorage.setItem("careflow_user", JSON.stringify({ id: "1" }));
     localStorage.setItem("careflow_demo_mode", "true");
 
     logout();
 
+    expect(getAccessToken()).toBeNull();
     expect(localStorage.getItem("careflow_token")).toBeNull();
     expect(localStorage.getItem("careflow_refresh_token")).toBeNull();
     expect(localStorage.getItem("careflow_user")).toBeNull();
     expect(localStorage.getItem("careflow_demo_mode")).toBeNull();
   });
 
-  it("injects Authorization Bearer header when careflow_token is present", async () => {
-    localStorage.setItem("careflow_token", "test-jwt-token");
+  it("injects Authorization Bearer header when in-memory access token is set", async () => {
+    setAccessToken("test-jwt-token");
     const handlers = api.interceptors.request.handlers;
     const config = await handlers[0].fulfilled({ headers: {} });
     expect(config.headers.Authorization).toBe("Bearer test-jwt-token");
+    expect(localStorage.getItem("careflow_token")).toBeNull();
   });
 
   it("propagates real 500 error when demo mode is off", async () => {

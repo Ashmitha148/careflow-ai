@@ -19,9 +19,9 @@ import java.time.Duration;
  * Authentication endpoints handling login, self-registration, token refresh,
  * session lookup, and logout.
  *
- * <p>Refresh tokens are issued as {@code HttpOnly} cookies ({@code careflow_refresh_token})
- * scoped to {@code /api/auth} so browser JavaScript cannot read them via XSS, while
- * remaining backward-compatible with JSON-body refresh requests from non-browser clients.
+ * <p>Refresh tokens are delivered exclusively via {@code HttpOnly} cookies
+ * ({@code careflow_refresh_token} scoped to {@code /api/auth}) and are never
+ * serialized into JSON response bodies, preventing JavaScript/XSS access.
  */
 @RestController
 @RequestMapping("/auth")
@@ -62,22 +62,22 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(
             @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String cookieRefreshToken,
-            @RequestBody(required = false) RefreshRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        String token = (cookieRefreshToken != null && !cookieRefreshToken.isBlank())
-                ? cookieRefreshToken
-                : (request != null ? request.getRefreshToken() : null);
-        if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException("Refresh token is required");
+        if (cookieRefreshToken == null || cookieRefreshToken.isBlank()) {
+            throw new IllegalArgumentException("Refresh token cookie is required");
         }
-        AuthResponse auth = authService.refresh(new RefreshRequest(token));
+        AuthResponse auth = authService.refresh(new RefreshRequest(cookieRefreshToken));
         attachRefreshCookie(httpRequest, httpResponse, auth.getRefreshToken());
         return ResponseEntity.ok(auth);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = REFRESH_COOKIE_NAME, required = false) String cookieRefreshToken,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        authService.logout(cookieRefreshToken);
         ResponseCookie cleared = ResponseCookie.from(REFRESH_COOKIE_NAME, "")
                 .httpOnly(true)
                 .secure(httpRequest.isSecure())

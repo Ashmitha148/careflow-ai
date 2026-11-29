@@ -124,6 +124,19 @@ public class RefreshTokenService {
         familyRepository.revokeAllUserFamilies(userId);
     }
 
+    /**
+     * Revokes the whole token family that the given refresh token belongs to.
+     * Used by logout so a copied refresh token stops working immediately.
+     */
+    @Transactional
+    public void revokeFamilyByToken(String presentedToken) {
+        if (presentedToken == null || presentedToken.isBlank()) {
+            return;
+        }
+        tokenRepository.findByTokenHash(hashToken(presentedToken))
+                .ifPresent(token -> familyRepository.revokeFamily(token.getFamilyId()));
+    }
+
     private String issueTokenInFamily(RefreshTokenFamily family) {
         String rawToken = jwtTokenProvider.generateRefreshToken(family.getUserId().toString());
 

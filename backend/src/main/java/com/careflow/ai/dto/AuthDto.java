@@ -1,6 +1,7 @@
 package com.careflow.ai.dto;
 
 import com.careflow.ai.entity.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -88,6 +89,7 @@ public class AuthDto {
 
     public static class AuthResponse {
     private String token;
+    @JsonIgnore
     private String refreshToken;
     private UserResponse user;
 

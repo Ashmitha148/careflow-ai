@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -186,75 +187,86 @@ public class Phase4ResilienceTest {
     // 3 + 4. Refresh-token rotation and reuse detection
     // -------------------------------------------------------------------------
 
-    /** Rotation swaps both tokens; the presented token cannot be replayed. */
+    /** Rotation swaps both tokens via HttpOnly cookie; the presented token cannot be replayed. */
     @Test
     void refreshTokenRotationIssuesNewPairAndOldTokenIsRejected() throws Exception {
-        String originalRefresh = login(SEED_NURSE_EMAIL);
+        jakarta.servlet.http.Cookie originalCookie = login(SEED_NURSE_EMAIL);
 
-        // Rotate: present the original refresh token, get a fresh pair
+        // Rotate: present the original refresh cookie, get a fresh pair
         MvcResult rotated = mockMvc.perform(post("/api/auth/refresh")
                         .contextPath("/api")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Collections.singletonMap("refreshToken", originalRefresh))))
+                        .cookie(originalCookie))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = objectMapper.readTree(rotated.getResponse().getContentAsString());
+        assertFalse(body.has("refreshToken"), "refreshToken must not be serialized into JSON body");
         String newAccess = body.get("token").asText();
-        String newRefresh = body.get("refreshToken").asText();
+        jakarta.servlet.http.Cookie rotatedCookie = rotated.getResponse()
+                .getCookie(com.careflow.ai.controller.AuthController.REFRESH_COOKIE_NAME);
 
-        assertNotEquals(originalRefresh, newRefresh,
+        assertNotNull(rotatedCookie);
+        assertTrue(rotatedCookie.isHttpOnly());
+        assertNotEquals(originalCookie.getValue(), rotatedCookie.getValue(),
                 "rotation must issue a new refresh token");
         assertFalse(newAccess.isBlank(), "rotation must issue a new access token");
 
         // The ORIGINAL token was marked used — replaying it must be rejected
         mockMvc.perform(post("/api/auth/refresh")
                         .contextPath("/api")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Collections.singletonMap("refreshToken", originalRefresh))))
+                        .cookie(originalCookie))
                 .andExpect(status().isBadRequest());
     }
 
     /** Replaying an already-used refresh token revokes the whole family. */
     @Test
     void refreshTokenReuseRevokesEntireFamily() throws Exception {
-        String originalRefresh = login(SEED_NURSE_EMAIL);
+        jakarta.servlet.http.Cookie originalCookie = login(SEED_NURSE_EMAIL);
 
-        // Legitimate rotation → generation-2 token for the same family
+        // Legitimate rotation → generation-2 cookie for the same family
         MvcResult rotated = mockMvc.perform(post("/api/auth/refresh")
                         .contextPath("/api")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Collections.singletonMap("refreshToken", originalRefresh))))
+                        .cookie(originalCookie))
                 .andExpect(status().isOk())
                 .andReturn();
-        String gen2Refresh = objectMapper.readTree(
-                rotated.getResponse().getContentAsString()).get("refreshToken").asText();
+        jakarta.servlet.http.Cookie gen2Cookie = rotated.getResponse()
+                .getCookie(com.careflow.ai.controller.AuthController.REFRESH_COOKIE_NAME);
+        assertNotNull(gen2Cookie);
 
-        // THEFT SIGNAL: the used generation-1 token is replayed
+        // THEFT SIGNAL: the used generation-1 cookie is replayed
         mockMvc.perform(post("/api/auth/refresh")
                         .contextPath("/api")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Collections.singletonMap("refreshToken", originalRefresh))))
+                        .cookie(originalCookie))
                 .andExpect(status().isBadRequest());
 
-        // The whole family is revoked — even the legitimate generation-2 token
+        // The whole family is revoked — even the legitimate generation-2 cookie
         mockMvc.perform(post("/api/auth/refresh")
                         .contextPath("/api")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Collections.singletonMap("refreshToken", gen2Refresh))))
+                        .cookie(gen2Cookie))
                 .andExpect(status().isBadRequest()); // family revocation kills every token
+    }
+
+    /** Logout revokes the token family server-side so a copied refresh cookie stops working. */
+    @Test
+    void logoutRevokesRefreshTokenFamily() throws Exception {
+        jakarta.servlet.http.Cookie refreshCookie = login(SEED_NURSE_EMAIL);
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .contextPath("/api")
+                        .cookie(refreshCookie))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contextPath("/api")
+                        .cookie(refreshCookie))
+                .andExpect(status().isBadRequest());
     }
 
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
-    private String login(String email) throws Exception {
+    private jakarta.servlet.http.Cookie login(String email) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contextPath("/api")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -263,7 +275,12 @@ public class Phase4ResilienceTest {
                                 .put("password", "password123"))))
                 .andExpect(status().isOk())
                 .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString())
-                .get("refreshToken").asText();
+        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertFalse(body.has("refreshToken"), "refreshToken must not be exposed in login JSON");
+        jakarta.servlet.http.Cookie cookie = result.getResponse()
+                .getCookie(com.careflow.ai.controller.AuthController.REFRESH_COOKIE_NAME);
+        assertNotNull(cookie, "HttpOnly refresh cookie must be set on login");
+        assertTrue(cookie.isHttpOnly());
+        return cookie;
     }
 }

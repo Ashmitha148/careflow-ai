@@ -3,9 +3,10 @@ import {
   login as loginRequest,
   register as registerRequest,
   logout as logoutRequest,
+  refreshAccessToken,
   getCurrentUser,
 } from "../services/auth";
-import { normalizeNamesInResponse } from "../services/api";
+import { clearAccessToken, isDemoModeEnabled, normalizeNamesInResponse, setAccessToken } from "../services/api";
 
 function cleanUser(user) {
   if (!user) return null;
@@ -28,12 +29,9 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("careflow_token");
-    if (!token || token === "undefined" || token === "null") {
-      setLoading(false);
-      return;
-    }
-    getCurrentUser()
+    // On page reload, restore the in-memory access token via the HttpOnly refresh cookie
+    refreshAccessToken()
+      .then(() => getCurrentUser())
       .then((me) => {
         const cleaned = cleanUser(me);
         setUser(cleaned);
@@ -43,14 +41,16 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {
         const saved = localStorage.getItem("careflow_user");
-        if (saved) {
+        if (isDemoModeEnabled() && saved) {
           try {
-            setUser(cleanUser(JSON.parse(saved)));
+            const parsed = cleanUser(JSON.parse(saved));
+            setAccessToken("demo-jwt-token-" + (parsed?.role || "DOCTOR").toLowerCase());
+            setUser(parsed);
             return;
           } catch (_) {}
         }
-        localStorage.removeItem("careflow_token");
-        localStorage.removeItem("careflow_refresh_token");
+        clearAccessToken();
+        localStorage.removeItem("careflow_user");
         setUser(null);
       })
       .finally(() => setLoading(false));
@@ -91,11 +91,15 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
+        isAuthenticated: Boolean(user),
+        isDoctor: user?.role === "DOCTOR",
+        isNurse: user?.role === "NURSE",
+        isCaregiver: user?.role === "CAREGIVER" || user?.role === "READ_ONLY",
+        isPatient: user?.role === "PATIENT",
+        isAdmin: user?.role === "ADMIN",
         login,
         register,
         logout,
-        isAuthenticated: !!user,
-        isAdmin: user?.role === "ADMIN",
       }}
     >
       {children}
@@ -105,6 +109,8 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within an AuthProvider");
+  if (!ctx) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
   return ctx;
 }

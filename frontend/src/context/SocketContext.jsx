@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { RealtimeSocketClient } from "../services/websocket/socketClient";
 import { useAuth } from "./AuthContext";
+import { getAccessToken } from "../services/api";
 import { useStore } from "../store/useStore";
 
 export const SocketContext = createContext(null);
@@ -44,7 +45,7 @@ export function SocketProvider({ children }) {
 
     if (!clientRef.current) {
       clientRef.current = new RealtimeSocketClient({
-        getToken: () => localStorage.getItem("careflow_token"),
+        getToken: () => getAccessToken(),
         getUrl: getWebSocketBaseUrl,
         onStatusChange: (s) => {
           setStatus(s);

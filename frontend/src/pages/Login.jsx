@@ -3,6 +3,7 @@ import { MOCK_USERS } from "../services/mockDemoData";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Activity, Stethoscope, Heart, Users, User, ChevronLeft, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { setAccessToken } from "../services/api";
 
 // ─── Demo role definitions featuring realistic Indian clinical staff & patients ───
 const DEMO_ROLES = [
@@ -121,14 +122,9 @@ export default function Login() {
           role: role.key,
           hospitalName: "Apollo CareFlow Institute",
         };
-        const demoData = {
-          token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-          refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-          user: { ...mockUser },
-        };
-        localStorage.setItem("careflow_token", demoData.token);
-        localStorage.setItem("careflow_refresh_token", demoData.refreshToken);
-        localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
+        const demoToken = "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase();
+        setAccessToken(demoToken);
+        localStorage.setItem("careflow_user", JSON.stringify({ ...mockUser }));
         localStorage.setItem("careflow_demo_mode", "true");
         window.location.href = from;
         return;

@@ -29,9 +29,8 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/careflow_db
       - SPRING_DATASOURCE_USERNAME=careflow_user
       - SPRING_DATASOURCE_PASSWORD=careflow_password
-      # Dev/demo compose file: JWT_SECRET must still never be a real secret.
-      # Generate your own with: openssl rand -hex 32
-      - JWT_SECRET=${JWT_SECRET:-change-me-before-any-real-deployment-0123456789abcdef}
+      # Require JWT_SECRET and METRICS_PASSWORD explicitly (see .env.example)
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set (see .env.example)}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-demo-key}
       - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-demo-cloud}
       - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-demo-key}

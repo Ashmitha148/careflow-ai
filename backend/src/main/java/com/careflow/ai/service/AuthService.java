@@ -152,6 +152,10 @@ public class AuthService {
                 .build();
     }
 
+    public void logout(String refreshToken) {
+        refreshTokenService.revokeFamilyByToken(refreshToken);
+    }
+
     public UserResponse getCurrentUser(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
