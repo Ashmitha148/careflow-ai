@@ -1,4 +1,4 @@
-import api from "./api";
+import api, { isDemoModeEnabled } from "./api";
 import { MOCK_USERS } from "./mockDemoData";
 
 const TOKEN_KEY = "careflow_token";
@@ -20,17 +20,19 @@ export async function login(email, password) {
     }
     return response.data.user;
   } catch (err) {
-    // If backend is sleeping/unreachable or times out, seamlessly authenticate demo users
-    const mockUser = MOCK_USERS[email];
-    if (mockUser) {
-      const demoData = {
-        token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-        refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-        user: { ...mockUser },
-      };
-      storeTokens(demoData);
-      localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
-      return demoData.user;
+    if (isDemoModeEnabled()) {
+      const mockUser = MOCK_USERS[email];
+      if (mockUser) {
+        const demoData = {
+          token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
+          refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
+          user: { ...mockUser },
+        };
+        storeTokens(demoData);
+        localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
+        localStorage.setItem("careflow_demo_mode", "true");
+        return demoData.user;
+      }
     }
     throw err;
   }
@@ -65,4 +67,6 @@ export async function getCurrentUser() {
 export function logout() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem("careflow_user");
+  localStorage.removeItem("careflow_demo_mode");
 }

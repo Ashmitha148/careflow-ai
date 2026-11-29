@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { useStore } from "../../store/useStore";
 import { useAuth } from "../../context/AuthContext";
 import { useUnreadCount } from "../../services/notificationsHooks";
+import { isDemoModeEnabled } from "../../services/api";
 
 function getClinicianName(user) {
   const name = user?.fullName || "";
@@ -171,6 +172,16 @@ export default function Topbar() {
           <Bot className="h-4 w-4" />
           <span className="hidden sm:inline">Copilot</span>
         </button>
+
+        {/* Explicit Demo Mode Banner when VITE_DEMO_MODE or offline demo is active */}
+        {isDemoModeEnabled() && (
+          <span
+            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
+            title="Running in explicit Demo Mode with simulated clinical data"
+          >
+            Demo Mode
+          </span>
+        )}
 
         {/* Live Telemetry / STOMP Status */}
         <span

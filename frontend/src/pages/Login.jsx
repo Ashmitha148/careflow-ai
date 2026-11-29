@@ -113,23 +113,31 @@ export default function Login() {
       await login(role.email, role.password);
       navigate(from, { replace: true });
     } catch (err) {
-      // Resilient zero-failure demo fallback for free-tier sleep and cold starts
-      const mockUser = MOCK_USERS[role.email] || {
-        id: role.key.toLowerCase() + "-id",
-        email: role.email,
-        fullName: role.name,
-        role: role.key,
-        hospitalName: "Apollo CareFlow Institute",
-      };
-      const demoData = {
-        token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-        refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-        user: { ...mockUser },
-      };
-      localStorage.setItem("careflow_token", demoData.token);
-      localStorage.setItem("careflow_refresh_token", demoData.refreshToken);
-      localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
-      window.location.href = from;
+      if (import.meta.env.VITE_DEMO_MODE === "true") {
+        const mockUser = MOCK_USERS[role.email] || {
+          id: role.key.toLowerCase() + "-id",
+          email: role.email,
+          fullName: role.name,
+          role: role.key,
+          hospitalName: "Apollo CareFlow Institute",
+        };
+        const demoData = {
+          token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
+          refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
+          user: { ...mockUser },
+        };
+        localStorage.setItem("careflow_token", demoData.token);
+        localStorage.setItem("careflow_refresh_token", demoData.refreshToken);
+        localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
+        localStorage.setItem("careflow_demo_mode", "true");
+        window.location.href = from;
+        return;
+      }
+      setError(
+        err?.response?.data?.message ||
+          "Demo backend is currently unreachable. Set VITE_DEMO_MODE=true for offline demo mode."
+      );
+      setShowDemo(false);
     } finally {
       setDemoLoading(null);
     }

@@ -24,6 +24,7 @@ module.exports = {
   },
   rules: {
     'react/prop-types': 'off',
-    'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }]
+    'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    'no-empty': ['error', { allowEmptyCatch: true }]
   }
 };

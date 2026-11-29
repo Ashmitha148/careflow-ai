@@ -330,7 +330,7 @@ export default function CopilotSidePanel() {
 
             {historyList.length === 0 && !loadingHistory && (
               <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
-                Click "Refresh Trail" or run a query above to view audit grounding records.
+                Click &ldquo;Refresh Trail&rdquo; or run a query above to view audit grounding records.
               </div>
             )}
 

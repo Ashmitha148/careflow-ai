@@ -11,6 +11,13 @@ import {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 
+export function isDemoModeEnabled() {
+  return (
+    import.meta.env.VITE_DEMO_MODE === "true" ||
+    (typeof window !== "undefined" && localStorage.getItem("careflow_demo_mode") === "true")
+  );
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
@@ -62,6 +69,7 @@ export function normalizeNamesInResponse(obj) {
       for (const [oldName, newName] of Object.entries(NAME_MAP)) {
         if (val === oldName || (val.includes(oldName) && key !== "email" && key !== "token")) {
           obj[key] = val.replaceAll(oldName, newName);
+          break;
         }
       }
     } else if (typeof val === "object" && val !== null) {
@@ -489,28 +497,24 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Resilient fallback for demo users when backend is sleeping or unreachable
+    // Only fall back to simulated mock data when VITE_DEMO_MODE=true or explicit demo mode is active
     const isNetworkError = !error.response;
-    const isEligibleFallback =
+    const isTransientFailure =
       isNetworkError ||
       error.code === "ECONNABORTED" ||
       error.message?.includes("timeout") ||
       error.response?.status === 502 ||
       error.response?.status === 503 ||
-      error.response?.status === 504 ||
-      error.response?.status === 500 ||
-      error.response?.status === 404 ||
-      error.response?.status === 403 ||
-      error.response?.status === 401;
+      error.response?.status === 504;
 
-    if (isEligibleFallback && originalRequest) {
+    if (isDemoModeEnabled() && isTransientFailure && originalRequest) {
       const mockData = getMockResponseForRequest(originalRequest);
       if (mockData !== null) {
         normalizeNamesInResponse(mockData);
         return {
           data: mockData,
           status: 200,
-          statusText: "OK (Resilient Fallback)",
+          statusText: "OK (Demo Mode Fallback)",
           headers: {},
           config: originalRequest,
         };

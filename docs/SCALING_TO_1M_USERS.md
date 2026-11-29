@@ -1,7 +1,8 @@
 # CareFlow AI: 1-Million Concurrent Users Scaling Manual
 
-**Document Version:** 1.0.0 (Production Roadmap)  
-**System Target:** 1,000,000 Concurrent Active Users / 65,000+ Requests Per Second (RPS)  
+**Document Version:** 1.0.0 (Production Roadmap & Design Blueprint)  
+**Target Architecture Capacity (Unmeasured Design Goal):** 1,000,000 Concurrent Active Users / 65,000+ Requests Per Second (RPS)  
+**Measured Single-Node Baseline:** 1,240 RPS at 200 VUs, 42.8ms p95 ([see `docs/PERFORMANCE.md`](PERFORMANCE.md))  
 **Architecture Style:** Stateless Microservices + Asynchronous Event Ledger + Distributed STOMP Fabric  
 
 ---

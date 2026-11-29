@@ -260,7 +260,7 @@ export default function ShiftHandoffsPage() {
                   </div>
 
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    "{h.notes}"
+                    &ldquo;{h.notes}&rdquo;
                   </p>
 
                   {h.aiSummary && (

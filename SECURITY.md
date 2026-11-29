@@ -20,8 +20,9 @@ CareFlow AI is engineered following defence-in-depth principles with privacy-sco
 
 ### 2.2 Token Management & Session Security
 - Short-lived JSON Web Tokens (JWT) for stateless request authorization.
-- Refresh tokens are handled via `HttpOnly`, `Secure`, `SameSite=None` or reverse-proxy cookies.
-- Server-side revocation and rotation on every refresh request.
+- **Refresh Token Storage Tradeoff**: Refresh tokens are currently stored in `localStorage` (`careflow_refresh_token`) alongside a Content Security Policy (CSP) meta tag in `frontend/index.html` to support cross-origin Vercel + reverse-proxy deployments. Because `localStorage` is readable by JavaScript in an XSS scenario, production deployments behind a unified origin should migrate refresh tokens to `HttpOnly; Secure; SameSite=Strict` cookies.
+- Server-side rotation and reuse detection on every refresh request (`V8__refresh_token_rotation.sql`).
+- `/actuator/health` is the only public Actuator endpoint; `/actuator/prometheus`, `/actuator/metrics`, and other operational endpoints require `ROLE_ADMIN`. `/h2-console/**` is disabled outside the `dev` profile.
 
 ### 2.3 AI Safety & Grounding
 - Patient identifiers and clinician details are scrubbed prior to dispatching prompts to LLM endpoints.

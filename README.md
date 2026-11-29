@@ -5,7 +5,9 @@
 [![Concurrency](https://img.shields.io/badge/Concurrency-Virtual%20Threads%20%26%20Optimistic%20Locking-blue?style=flat)](docs/SYSTEM_DESIGN.md)
 [![Realtime](https://img.shields.io/badge/Realtime-STOMP%20WebSocket%20Bus-teal?style=flat)](docs/SYSTEM_DESIGN.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Event--Driven%20Outbox-purple?style=flat)](docs/SYSTEM_DESIGN.md)
-[![Tests](https://img.shields.io/badge/Tests-50%2F50%20Passing-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
+[![CI](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Backend%20Tests-50%20Passing%20(JaCoCo)-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
+[![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-32%20Passing-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20Flyway%20V1--V12-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
@@ -189,6 +191,16 @@ cd frontend && npm install && npm run dev
   * [ADR 0004: Per-Patient Vital Alert Thresholds](docs/adr/0004-per-patient-vital-thresholds.md)
   * [ADR 0005: Multi-Hospital Tenancy Scoping](docs/adr/0005-multi-hospital-tenancy.md)
   * [ADR 0006: Hospital (Tenant) Administration](docs/adr/0006-hospital-administration.md)
+
+---
+
+## Known Limitations & Tradeoffs
+
+* **Demo Mode Fallback (`VITE_DEMO_MODE`)**: Simulated mock responses in `frontend/src/services/api.js` are gated behind `VITE_DEMO_MODE=true` (or explicit demo activation) and labeled with a visible **Demo Mode** badge in the topbar. In standard mode, API failures surface real error states.
+* **Measured vs. Target Scale**: Single-node k6 load tests measured **1,240 RPS (42.8ms p95)** at 200 VUs ([`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)). Higher multi-pod targets (e.g., 10–120 Kubernetes HPA pods and `65,000+ RPS` / 1M-user capacity in [`docs/SCALING_TO_1M_USERS.md`](docs/SCALING_TO_1M_USERS.md)) are architectural targets and have not yet been load-tested at cluster scale.
+* **Client-Side Token Storage**: Access and refresh tokens are stored in `localStorage` paired with a Content Security Policy (`frontend/index.html`) to simplify cross-origin SPA hosting; migrating refresh tokens to `HttpOnly` cookies on a same-site origin is recommended for strict XSS defense.
+* **WebSocket Reconnect Sync**: `socketClient.js` reconnects with exponential backoff and re-subscribes automatically, but events emitted during a disconnect window are not replayed until a REST query refetch occurs.
+* **Integration Test Database**: The fast local suite uses H2 in PostgreSQL compatibility mode; [`PostgresContainerIntegrationTest.java`](backend/src/test/java/com/careflow/ai/PostgresContainerIntegrationTest.java) runs against real PostgreSQL 16 via Testcontainers when Docker is available (e.g., in CI).
 
 ---
 
