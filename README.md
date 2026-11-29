@@ -194,6 +194,16 @@ cd frontend && npm install && npm run dev
 
 ---
 
+## Secrets & Environment Configuration
+
+| Environment | How Secrets Are Supplied | Fail-Fast Behavior |
+|:---|:---|:---|
+| **Local Development (`dev` profile)** | Throwaway non-sensitive defaults in `application.yml` (`dev` profile only) for zero-config H2 startup. | Never used by `prod`. |
+| **Docker Compose** | Supplied via `.env` (see [`.env.example`](.env.example), gitignored). Prometheus reads `METRICS_PASSWORD` from a runtime container file (`/etc/prometheus/metrics_password`). | `JWT_SECRET` and `METRICS_PASSWORD` default only to obvious non-prod placeholders in compose. |
+| **Production (`prod` profile)** | Injected via cloud/Kubernetes Secrets (`JWT_SECRET`, `METRICS_PASSWORD`, `SPRING_DATASOURCE_PASSWORD`, `GEMINI_API_KEY`). | Application refuses to start if `JWT_SECRET` or `METRICS_PASSWORD` is unset. |
+
+---
+
 ## Known Limitations & Tradeoffs
 
 * **Demo Mode Fallback (`VITE_DEMO_MODE`)**: Simulated mock responses in `frontend/src/services/api.js` are gated behind `VITE_DEMO_MODE=true` (or explicit demo activation) and labeled with a visible **Demo Mode** badge in the topbar. In standard mode, API failures surface real error states.

@@ -7,7 +7,7 @@ scrape_configs:
     metrics_path: /api/actuator/prometheus
     basic_auth:
       username: prometheus
-      password: careflow-metrics-secret
+      password_file: /etc/prometheus/metrics_password
     static_configs:
       - targets:
           - backend:8080

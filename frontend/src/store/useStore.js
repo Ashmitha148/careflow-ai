@@ -1,3 +1,7 @@
+/**
+ * Global Zustand store for UI navigation, theme persistence, Copilot drawer state,
+ * and live WebSocket notification/connection indicators.
+ */
 import { create } from 'zustand';
 
 export const useStore = create((set) => ({

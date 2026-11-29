@@ -23,6 +23,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Global exception translator returning RFC 7807 {@link ProblemDetail} payloads.
+ *
+ * <p>Maps domain, validation, authorization, and JPA optimistic-locking errors
+ * ({@code 409 Conflict}) to consistent JSON responses enriched with a {@code code},
+ * {@code timestamp}, and MDC {@code traceId} correlation identifier while hiding
+ * internal stack details on unhandled 500 errors.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

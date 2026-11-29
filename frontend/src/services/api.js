@@ -1,3 +1,13 @@
+/**
+ * Central Axios HTTP client for CareFlow AI.
+ *
+ * - Request interceptor: attaches the stored JWT bearer token (`careflow_token`).
+ * - Response interceptor: handles transparent 401 access-token refresh via
+ *   `/auth/refresh` and propagates real HTTP errors by default.
+ * - Explicit demo mode: simulated responses are only returned on transient
+ *   network/gateway failures when `VITE_DEMO_MODE=true` or `careflow_demo_mode`
+ *   is enabled.
+ */
 import axios from "axios";
 import {
   MOCK_USERS,

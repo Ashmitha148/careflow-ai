@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
@@ -15,10 +16,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Verifies Actuator endpoint access boundaries:
+ * - /actuator/health/liveness is public for container orchestration probes.
+ * - /actuator/prometheus rejects unauthenticated and non-admin requests.
+ * - /actuator/prometheus permits configured Prometheus Basic Auth credentials.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @AutoConfigureObservability
 @ActiveProfiles("dev")
+@TestPropertySource(properties = {
+        "careflow.metrics.username=test-prom",
+        "careflow.metrics.password=test-prom-pass"
+})
 class PrometheusMetricsSecurityTest {
 
     @Autowired
@@ -47,7 +58,7 @@ class PrometheusMetricsSecurityTest {
     void prometheusAllowsConfiguredBasicAuthCredentials() throws Exception {
         mockMvc.perform(get("/api/actuator/prometheus")
                         .contextPath("/api")
-                        .with(httpBasic("prometheus", "careflow-metrics-secret")))
+                        .with(httpBasic("test-prom", "test-prom-pass")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("jvm_")));
     }

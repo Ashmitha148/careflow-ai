@@ -1,3 +1,10 @@
+/**
+ * Root application router and provider tree.
+ *
+ * Providers are ordered outer-to-inner as:
+ * ErrorBoundary -> AuthProvider -> QueryClientProvider -> SocketProvider -> RealtimeBridge.
+ * All workspace routes are code-split via React.lazy + Suspense to minimize initial load size.
+ */
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";

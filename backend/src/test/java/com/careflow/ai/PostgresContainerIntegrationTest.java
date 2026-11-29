@@ -40,6 +40,8 @@ class PostgresContainerIntegrationTest {
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("careflow.jwt.secret",
                 () -> "testcontainers-postgres-jwt-secret-must-be-at-least-64-bytes-long-0123456789");
+        registry.add("careflow.metrics.password",
+                () -> "testcontainers-metrics-password");
     }
 
     @Autowired

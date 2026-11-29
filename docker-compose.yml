@@ -36,6 +36,8 @@ services:
       - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-demo-cloud}
       - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-demo-key}
       - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-demo-secret}
+      - METRICS_USERNAME=${METRICS_USERNAME:-prometheus}
+      - METRICS_PASSWORD=${METRICS_PASSWORD:-dev-only-compose-metrics-secret}
     depends_on:
       postgres:
         condition: service_healthy
@@ -61,12 +63,17 @@ services:
     container_name: careflow-prometheus
     ports:
       - "9090:9090"
+    environment:
+      - METRICS_PASSWORD=${METRICS_PASSWORD:-dev-only-compose-metrics-secret}
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.retention.time=7d'
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        printf '%s' "$$METRICS_PASSWORD" > /etc/prometheus/metrics_password
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=7d
     depends_on:
       - backend
     restart: unless-stopped

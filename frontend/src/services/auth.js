@@ -1,3 +1,7 @@
+/**
+ * Authentication service helpers for login, registration, token refresh, and logout.
+ * Clears all JWT tokens, cached user metadata, and demo flags on logout.
+ */
 import api, { isDemoModeEnabled } from "./api";
 import { MOCK_USERS } from "./mockDemoData";
 

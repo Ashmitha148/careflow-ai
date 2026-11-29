@@ -26,6 +26,20 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
+/**
+ * Central Spring Security configuration for CareFlow AI.
+ *
+ * <p>Defines two stateless security filter chains:
+ * <ul>
+ *   <li>{@code @Order(1) metricsFilterChain}: Protects {@code /actuator/prometheus}
+ *       with dedicated HTTP Basic credentials (for internal Prometheus scraping)
+ *       or an {@code ADMIN} JWT.</li>
+ *   <li>{@code @Order(2) filterChain}: Secures all REST endpoints with JWT bearer
+ *       authentication, keeps {@code /actuator/health/**} public for probes,
+ *       gates {@code /h2-console/**} behind {@code spring.h2.console.enabled},
+ *       and delegates WebSocket upgrade auth to {@code JwtHandshakeInterceptor}.</li>
+ * </ul>
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -43,7 +57,7 @@ public class SecurityConfig {
     @Value("${careflow.metrics.username:prometheus}")
     private String metricsUsername;
 
-    @Value("${careflow.metrics.password:careflow-metrics-secret}")
+    @Value("${careflow.metrics.password}")
     private String metricsPassword;
 
     public SecurityConfig(CustomUserDetailsService userDetailsService, JwtAuthenticationFilter jwtAuthenticationFilter) {
