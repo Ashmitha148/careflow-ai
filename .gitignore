@@ -51,3 +51,6 @@ phase6-build.log
 postgres_data/
 prometheus_data/
 grafana_data/
+
+# Local tooling / agent configs
+.agents/

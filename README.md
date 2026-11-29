@@ -16,22 +16,22 @@
 
 🏥 **[Live Demo Application](https://careflow-ai-beta.vercel.app)** — Click **"Enter Demo"** on the login page for instant role-based access.  
 📖 **[Interactive Swagger API Docs](https://careflow-ai-beta.vercel.app/api/swagger-ui/index.html)** — Explore and execute REST endpoints live.  
-📐 **[Systems Architecture & Technical Design Specification](docs/SYSTEM_DESIGN.md)** — In-depth architectural design, concurrency patterns, and data flow.  
-🚀 **[Horizontal Scaling & Kubernetes Manual](docs/SCALING_TO_1M_USERS.md)** — Production cluster blueprint, PgBouncer pooling, and distributed STOMP relay.
+📐 **[Systems Architecture & Technical Design](docs/SYSTEM_DESIGN.md)** — Concurrency patterns, outbox design, and data flow.  
+🚀 **[Horizontal Scaling & Kubernetes Guide](docs/SCALING_TO_1M_USERS.md)** — Production cluster blueprint, PgBouncer pooling, and distributed STOMP relay.
 
 ---
 
 ### Core Architecture & Technical Capabilities
 
-| Architecture Pillar | Technical Implementation | Production Impact |
+| Architecture Pillar | Technical Implementation | System Behavior |
 |:---|:---|:---|
-| **High-Throughput Scalability** | Java 21 Virtual Threads (Loom) + Keyset Cursor Pagination ($O(\log N)$) + Kubernetes HPA ([`k8s/`](k8s/)) | Scales from 10 to 120 pods handling 65,000+ RPS without thread starvation or table scan degradation. |
+| **Horizontal Scalability** | Java 21 Virtual Threads (Loom) + Keyset Cursor Pagination ($O(\log N)$) + Kubernetes HPA ([`k8s/`](k8s/)) | Stateless runtime with cursor pagination; tested at **1,240 RPS (42.8ms p95)** on 200 VUs ([benchmarks](docs/PERFORMANCE.md)) and configured to autoscale 10–120 pods. |
 | **Zero-Overwrites Concurrency** | JPA `@Version` Optimistic Concurrency Control (Flyway V12) | Prevents race conditions when multiple clinicians update the same inpatient; fails fast with `HTTP 409 Conflict`. |
-| **Realtime Without Refetch Storms** | STOMP-over-WebSocket + Client-side TanStack Query Cache Patching | Sub-second telemetry broadcast to role-scoped topics; patches browser memory directly with **zero redundant HTTP round-trips**. |
+| **Realtime Without Refetch Storms** | STOMP-over-WebSocket + Client-side TanStack Query Cache Patching | Sub-second telemetry broadcast to role-scoped topics; patches browser memory directly without triggering redundant API refetches. |
 | **Distributed Asynchronous Delivery** | Transactional Outbox Pattern (`outbox_events` + background relay) | Guarantees atomic DB writes and at-least-once message delivery without distributed 2PC transaction locks. |
-| **Enterprise Token Security** | Dual-Token JWT (15m Access + 7d Sliding Refresh) + SHA-256 Token Families | Cryptographic reuse detection (Flyway V8) blocks token replay theft; Redis provides sub-millisecond session blacklisting. |
-| **Resilience & Third-Party AI Safety** | Resilience4j Circuit Breakers + Grounded Gemini Explainability Audit Trail | External LLM latency spikes trip circuits cleanly (<5ms fallback); every AI insight logs exact timeline grounding citations in `ai_prompt_history`. |
-| **Schema Evolution & Reliability** | 50/50 Automated Integration Tests Passing + 12 Flyway Migrations + 6 ADRs | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
+| **Enterprise Token Security** | Dual-Token JWT (15m Access + 7d Sliding Refresh) + SHA-256 Token Families | Cryptographic reuse detection (Flyway V8) revokes compromised token families; Redis supports fast session blacklisting. |
+| **Resilience & AI Safety** | Resilience4j Circuit Breakers + Grounded Gemini Explainability Audit Trail | External LLM latency spikes trip circuits cleanly (<5ms local fallback); every AI insight logs exact timeline grounding citations in `ai_prompt_history`. |
+| **Schema Evolution & CI** | 50 Automated Backend Tests + 3 Frontend Tests + 12 Flyway Migrations + 6 ADRs | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
 
 ---
 
@@ -93,8 +93,8 @@ flowchart TD
     end
 
     subgraph Data["Persistence & External Services"]
-        PG[(PostgreSQL 16\nFlyway V1-V12)]
-        Redis[(Redis Cache)]
+        PG[("PostgreSQL 16 - Flyway V1-V12")]
+        Redis[("Redis Cache")]
         Gemini["Google Gemini 1.5 Flash API"]
         Cloudinary["Cloudinary Video Storage"]
     end
@@ -168,7 +168,7 @@ cd frontend && npm install && npm run dev
 * **Why Client-Side TanStack Query Patching via STOMP?** Rather than using WebSockets merely as an invalidation notification that triggers refetch storms, incoming WebSocket frames carry the new entity payload and patch `queryClient.setQueryData(...)` in-memory.
 * **Why Explainability for Clinical AI?** Generative outputs in clinical environments require grounding. Every prompt sent to Gemini is recorded in `ai_prompt_history` alongside the exact timeline events used in the prompt context. Clinicians can view the Explainability panel to verify evidence before signing off.
 * **Why Optimistic Locking (`@Version`)?** Concurrent medication administrations by multiple care team members fail fast with HTTP 409 Conflict instead of allowing silent data overwrites.
-* **Can CareFlow AI Scale to 1 Million Users?** Yes. The application runtime is 100% stateless with Java 21 Virtual Threads (`Project Loom`), composite B-Tree indexes with keyset cursor pagination, and JPA optimistic locking. Horizontal cluster scaling is orchestrated via Kubernetes HPA manifests ([`k8s/`](k8s/)) autoscaling between 10 to 120 pods, backed by a distributed RabbitMQ STOMP broker relay and PgBouncer connection multiplexing. See the complete blueprint in [`docs/SCALING_TO_1M_USERS.md`](docs/SCALING_TO_1M_USERS.md).
+* **How Does Horizontal Scaling Work?** The application runtime is stateless with Java 21 Virtual Threads (`Project Loom`), composite B-Tree indexes with keyset cursor pagination, and JPA optimistic locking. For multi-node deployments, Kubernetes HPA manifests ([`k8s/`](k8s/)) autoscale from 10 to 120 pods, backed by a toggleable RabbitMQ STOMP broker relay (`WS_RELAY_ENABLED=true`) and PgBouncer connection pooling. See [`docs/SCALING_TO_1M_USERS.md`](docs/SCALING_TO_1M_USERS.md) for the cluster blueprint.
 
 ---
 
