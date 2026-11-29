@@ -531,30 +531,30 @@ api.interceptors.response.use(
       }
     }
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes("/auth/refresh") &&
+      !originalRequest.url?.includes("/auth/login")
+    ) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem("careflow_refresh_token");
-
-      if (refreshToken) {
-        try {
-          const res = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken,
-          });
-          const newToken = res.data.token;
+      try {
+        // Browser sends the HttpOnly careflow_refresh_token cookie automatically
+        const res = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+        const newToken = res.data.token;
+        if (newToken) {
           localStorage.setItem("careflow_token", newToken);
-          if (res.data.refreshToken) {
-            localStorage.setItem("careflow_refresh_token", res.data.refreshToken);
-          }
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
           return api(originalRequest);
-        } catch {
-          const savedUser = localStorage.getItem("careflow_user");
-          if (!savedUser) {
-            localStorage.removeItem("careflow_token");
-            localStorage.removeItem("careflow_refresh_token");
-            window.location.href = "/login";
-          }
         }
+      } catch {
+        localStorage.removeItem("careflow_token");
+        localStorage.removeItem("careflow_user");
+        window.location.href = "/login";
       }
     }
 

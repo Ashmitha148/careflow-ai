@@ -18,7 +18,6 @@ describe("API client, Demo Mode gating, and Auth helpers", () => {
 
   it("clears JWT tokens, user state, and demo mode flag on logout", () => {
     localStorage.setItem("careflow_token", "jwt-123");
-    localStorage.setItem("careflow_refresh_token", "ref-123");
     localStorage.setItem("careflow_user", JSON.stringify({ id: "1" }));
     localStorage.setItem("careflow_demo_mode", "true");
 

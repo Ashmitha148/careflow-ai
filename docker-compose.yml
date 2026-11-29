@@ -37,7 +37,7 @@ services:
       - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-demo-key}
       - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-demo-secret}
       - METRICS_USERNAME=${METRICS_USERNAME:-prometheus}
-      - METRICS_PASSWORD=${METRICS_PASSWORD:-dev-only-compose-metrics-secret}
+      - METRICS_PASSWORD=${METRICS_PASSWORD:?METRICS_PASSWORD must be set (see .env.example)}
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,7 +64,7 @@ services:
     ports:
       - "9090:9090"
     environment:
-      - METRICS_PASSWORD=${METRICS_PASSWORD:-dev-only-compose-metrics-secret}
+      - METRICS_PASSWORD=${METRICS_PASSWORD:?METRICS_PASSWORD must be set (see .env.example)}
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus

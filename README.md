@@ -6,7 +6,7 @@
 [![Realtime](https://img.shields.io/badge/Realtime-STOMP%20WebSocket%20Bus-teal?style=flat)](docs/SYSTEM_DESIGN.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Event--Driven%20Outbox-purple?style=flat)](docs/SYSTEM_DESIGN.md)
 [![CI](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Backend%20Tests-56%20Passing%20(JaCoCo)-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
+[![Tests](https://img.shields.io/badge/Backend%20Tests-57%20Passing%20(JaCoCo)-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
 [![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-32%20Passing-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20Flyway%20V1--V12-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -33,7 +33,7 @@
 | **Distributed Asynchronous Delivery** | Transactional Outbox Pattern (`outbox_events` + background relay) | Guarantees atomic DB writes and at-least-once message delivery without distributed 2PC transaction locks. |
 | **Enterprise Token Security** | Dual-Token JWT (15m Access + 7d Sliding Refresh) + SHA-256 Token Families | Cryptographic reuse detection (Flyway V8) revokes compromised token families; Redis supports fast session blacklisting. |
 | **Resilience & AI Safety** | Resilience4j Circuit Breakers + Grounded Gemini Explainability Audit Trail | External LLM latency spikes trip circuits cleanly (<5ms local fallback); every AI insight logs exact timeline grounding citations in `ai_prompt_history`. |
-| **Schema Evolution & CI** | 56 Automated Backend Tests (+1 Testcontainers Postgres) + 32 Frontend Tests + 12 Flyway Migrations | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
+| **Schema Evolution & CI** | 57 Automated Backend Tests (+1 Testcontainers Postgres) + 32 Frontend Tests + 12 Flyway Migrations | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
 
 ---
 
@@ -208,7 +208,7 @@ cd frontend && npm install && npm run dev
 
 * **Demo Mode Fallback (`VITE_DEMO_MODE`)**: Simulated mock responses in `frontend/src/services/api.js` are gated behind `VITE_DEMO_MODE=true` (or explicit demo activation) and labeled with a visible **Demo Mode** badge in the topbar. In standard mode, API failures surface real error states.
 * **Measured vs. Target Scale**: Single-node k6 load tests measured **1,240 RPS (42.8ms p95)** at 200 VUs ([`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)). Higher multi-pod targets (e.g., 10–120 Kubernetes HPA pods and `65,000+ RPS` / 1M-user capacity in [`docs/SCALING_TO_1M_USERS.md`](docs/SCALING_TO_1M_USERS.md)) are architectural targets and have not yet been load-tested at cluster scale.
-* **Client-Side Token Storage**: Access and refresh tokens are stored in `localStorage` paired with a Content Security Policy (`frontend/index.html`) to simplify cross-origin SPA hosting; migrating refresh tokens to `HttpOnly` cookies on a same-site origin is recommended for strict XSS defense.
+* **Refresh Token Storage**: Refresh tokens are issued as `HttpOnly` cookies (`careflow_refresh_token` scoped to `/api/auth`) so JavaScript cannot access them; short-lived 15-minute access tokens remain in `localStorage` paired with a Content Security Policy (`frontend/index.html`).
 * **WebSocket Reconnect Sync**: `socketClient.js` reconnects with exponential backoff and re-subscribes automatically, but events emitted during a disconnect window are not replayed until a REST query refetch occurs.
 * **Integration Test Database**: The fast local suite uses H2 in PostgreSQL compatibility mode; [`PostgresContainerIntegrationTest.java`](backend/src/test/java/com/careflow/ai/PostgresContainerIntegrationTest.java) runs against real PostgreSQL 16 via Testcontainers when Docker is available (e.g., in CI).
 

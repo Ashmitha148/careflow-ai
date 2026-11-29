@@ -70,4 +70,36 @@ public class AuthIntegrationTest {
                 .andDo(print())
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    public void testRefreshTokenIssuedAndRotatedViaHttpOnlyCookie() throws Exception {
+        LoginRequest loginRequest = new LoginRequest("doctor1@careflow.ai", "password123");
+
+        var loginResult = mockMvc.perform(post("/api/auth/login")
+                        .contextPath("/api")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(loginRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        jakarta.servlet.http.Cookie refreshCookie = loginResult.getResponse()
+                .getCookie(com.careflow.ai.controller.AuthController.REFRESH_COOKIE_NAME);
+        org.junit.jupiter.api.Assertions.assertNotNull(refreshCookie);
+        org.junit.jupiter.api.Assertions.assertTrue(refreshCookie.isHttpOnly());
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contextPath("/api")
+                        .cookie(refreshCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token", notNullValue()));
+
+        var logoutResult = mockMvc.perform(post("/api/auth/logout").contextPath("/api"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+
+        jakarta.servlet.http.Cookie clearedCookie = logoutResult.getResponse()
+                .getCookie(com.careflow.ai.controller.AuthController.REFRESH_COOKIE_NAME);
+        org.junit.jupiter.api.Assertions.assertNotNull(clearedCookie);
+        org.junit.jupiter.api.Assertions.assertEquals(0, clearedCookie.getMaxAge());
+    }
 }

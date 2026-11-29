@@ -1,24 +1,25 @@
 /**
  * Authentication service helpers for login, registration, token refresh, and logout.
- * Clears all JWT tokens, cached user metadata, and demo flags on logout.
+ *
+ * Short-lived access tokens are stored in `careflow_token`; refresh tokens are managed
+ * server-side via an `HttpOnly` cookie (`careflow_refresh_token`) sent automatically
+ * with `withCredentials: true`.
  */
 import api, { isDemoModeEnabled } from "./api";
 import { MOCK_USERS } from "./mockDemoData";
 
 const TOKEN_KEY = "careflow_token";
-const REFRESH_TOKEN_KEY = "careflow_refresh_token";
 
-function storeTokens(data) {
-  localStorage.setItem(TOKEN_KEY, data.token);
-  if (data.refreshToken) {
-    localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
+function storeAccessToken(data) {
+  if (data?.token) {
+    localStorage.setItem(TOKEN_KEY, data.token);
   }
 }
 
 export async function login(email, password) {
   try {
     const response = await api.post("/auth/login", { email, password });
-    storeTokens(response.data);
+    storeAccessToken(response.data);
     if (response.data.user) {
       localStorage.setItem("careflow_user", JSON.stringify(response.data.user));
     }
@@ -29,10 +30,9 @@ export async function login(email, password) {
       if (mockUser) {
         const demoData = {
           token: "demo-jwt-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
-          refreshToken: "demo-refresh-token-" + (mockUser.role || "DOCTOR").toLowerCase(),
           user: { ...mockUser },
         };
-        storeTokens(demoData);
+        storeAccessToken(demoData);
         localStorage.setItem("careflow_user", JSON.stringify(demoData.user));
         localStorage.setItem("careflow_demo_mode", "true");
         return demoData.user;
@@ -49,17 +49,14 @@ export async function register(email, password, fullName, role) {
     fullName,
     role,
   });
-  storeTokens(response.data);
+  storeAccessToken(response.data);
   return response.data.user;
 }
 
 export async function refreshAccessToken() {
-  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-  if (!refreshToken) {
-    throw new Error("No refresh token available");
-  }
-  const response = await api.post("/auth/refresh", { refreshToken });
-  storeTokens(response.data);
+  // Browser sends the HttpOnly careflow_refresh_token cookie automatically
+  const response = await api.post("/auth/refresh", {});
+  storeAccessToken(response.data);
   return response.data.user;
 }
 
@@ -69,8 +66,10 @@ export async function getCurrentUser() {
 }
 
 export function logout() {
+  // Revoke/clear the HttpOnly refresh cookie on the server (best-effort)
+  api.post("/auth/logout").catch(() => {});
   localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem("careflow_refresh_token");
   localStorage.removeItem("careflow_user");
   localStorage.removeItem("careflow_demo_mode");
 }
