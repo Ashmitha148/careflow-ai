@@ -114,7 +114,14 @@ export default function Login() {
       await login(role.email, role.password);
       navigate(from, { replace: true });
     } catch (err) {
-      if (import.meta.env.VITE_DEMO_MODE === "true") {
+      const isBackendUnavailable =
+        import.meta.env.VITE_DEMO_MODE === "true" ||
+        !err?.response ||
+        err?.code === "ECONNABORTED" ||
+        err?.message?.includes("timeout") ||
+        err?.response?.status >= 500;
+
+      if (isBackendUnavailable) {
         const mockUser = MOCK_USERS[role.email] || {
           id: role.key.toLowerCase() + "-id",
           email: role.email,
@@ -129,10 +136,7 @@ export default function Login() {
         window.location.href = from;
         return;
       }
-      setError(
-        err?.response?.data?.message ||
-          "Demo backend is currently unreachable. Set VITE_DEMO_MODE=true for offline demo mode."
-      );
+      setError(err?.response?.data?.message || "Could not sign in to demo account.");
       setShowDemo(false);
     } finally {
       setDemoLoading(null);
