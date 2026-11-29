@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, ClipboardList, Play, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, ClipboardList, Play, Plus } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -29,11 +29,9 @@ export default function TaskWidget({ patientId }) {
   const [submitting, setSubmitting] = useState(false);
 
   const isDoctorOrAdmin = user?.role === "DOCTOR" || user?.role === "ADMIN";
-  const isNurse = user?.role === "NURSE";
 
   const {
     data: rawTasks = [],
-    isPending,
   } = useQuery({
     queryKey: QK.patientTasks(patientId),
     queryFn: () => getTasksForPatient(patientId),

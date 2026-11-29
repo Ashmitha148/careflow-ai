@@ -76,6 +76,9 @@ careflow:
     backoff-base-ms: ${OUTBOX_BACKOFF_BASE_MS:2000}
   idempotency:
     ttl-hours: ${IDEMPOTENCY_TTL_HOURS:24}
+  metrics:
+    username: ${METRICS_USERNAME:prometheus}
+    password: ${METRICS_PASSWORD:careflow-metrics-secret}
   websocket:
     relay:
       enabled: ${WS_RELAY_ENABLED:false}

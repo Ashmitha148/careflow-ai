@@ -4,20 +4,16 @@ import {
   Bot,
   CalendarDays,
   ChevronRight,
-  Clock3,
   FileText,
   HeartPulse,
   Pill,
   ShieldAlert,
-  Stethoscope,
   Users,
   CheckCircle2,
   Circle,
   Plus,
   Activity,
   X,
-  Radio,
-  Sparkles,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePatients } from "../services/patientHooks";
@@ -88,14 +84,14 @@ export default function Overview() {
   const { toggleCopilot, setSelectedPatientId } = useStore();
   const { user: currentUser } = useAuth();
   const { connected, send } = useSocket();
-  const { patients: hookPatients, loading: patientsLoading } = usePatients();
+  const { patients: hookPatients } = usePatients();
 
   // Resilient fallback to Indian patient roster
   const patients = (hookPatients && hookPatients.length > 0) ? hookPatients : MOCK_PATIENTS;
 
   // Dashboard summary state
   const [summary, setSummary] = useState(MOCK_DASHBOARD_SUMMARY);
-  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [, setSummaryLoading] = useState(true);
 
   // Shift tasks interactive state
   const [tasks, setTasks] = useState(MOCK_TASKS);

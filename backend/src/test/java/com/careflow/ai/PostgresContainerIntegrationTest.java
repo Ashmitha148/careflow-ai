@@ -47,11 +47,11 @@ class PostgresContainerIntegrationTest {
 
     @Test
     void healthEndpointIsPublicAndMetricsRequireAuth() throws Exception {
-        mockMvc.perform(get("/api/actuator/health").contextPath("/api"))
+        mockMvc.perform(get("/api/actuator/health/liveness").contextPath("/api"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
 
         mockMvc.perform(get("/api/actuator/prometheus").contextPath("/api"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

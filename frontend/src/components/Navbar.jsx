@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useStore } from '../store/useStore';
-import { Activity, Bell, Bot, Sun, Moon, User, Search, ShieldAlert, Check } from 'lucide-react';
+import { Activity, Bell, Bot, Sun, Moon, Search, Check } from 'lucide-react';
 
 export default function Navbar() {
   const { currentUser, demoUsers, switchUser, toggleCopilot, isCopilotOpen, theme, toggleTheme, unreadNotifications } = useStore();

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Activity, Clock3, FileText, Sparkles } from "lucide-react";
+import { Activity, Sparkles } from "lucide-react";
 import { loadTimelineReplay } from "../../services/timelineHooks";
 import { getPatientSummary } from "../../services/copilotApi";
-import { useAuth } from "../../context/AuthContext";
 import { MOCK_TIMELINE } from "../../services/mockDemoData";
 
 function formatDate(value) {
@@ -11,11 +10,8 @@ function formatDate(value) {
 }
 
 export default function TimelineReplay({ patientId }) {
-  const { user } = useAuth();
   const [range, setRange] = useState("24h");
   const [events, setEvents] = useState(MOCK_TIMELINE);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(false);

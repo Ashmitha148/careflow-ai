@@ -5,7 +5,6 @@ import {
   Moon,
   Search,
   Sun,
-  User,
   LogOut,
   ChevronDown,
   Clock,

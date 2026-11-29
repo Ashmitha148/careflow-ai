@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const useStore = create((set, get) => ({
+export const useStore = create((set) => ({
   activeTab: 'timeline', // 'timeline', 'replay', 'tasks', 'copilot', 'audit'
   selectedPatientId: 'a1111111-1111-1111-1111-111111111111',
   selectedEventType: null, // EventType filter

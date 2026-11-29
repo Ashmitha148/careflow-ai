@@ -1,14 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowRightLeft, Users, Clock, FileText, AlertTriangle, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowRightLeft, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSocket } from "../context/SocketContext";
 import api from "../services/api";
 import { getMyPatients } from "../services/patientApi";
 import { WS_CHANNELS } from "../services/websocket/realtimeChannels";
 import { MOCK_PATIENTS } from "../services/mockDemoData";
-
-const AI_POLL_INTERVAL_MS = 2000;
-const AI_POLL_MAX_MS = 60000;
 
 export default function ShiftHandoffsPage() {
   const { user } = useAuth();
@@ -31,7 +28,6 @@ export default function ShiftHandoffsPage() {
       aiStatus: "DONE",
     },
   ]);
-  const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [notes, setNotes] = useState("");

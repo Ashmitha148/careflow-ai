@@ -3,11 +3,6 @@ import {
   HeartPulse,
   Pill,
   CalendarDays,
-  Activity,
-  FileText,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import TimelineFeed from "../../components/clinical/TimelineFeed";
@@ -36,7 +31,6 @@ export default function PatientDashboard() {
       scheduledAt: new Date(Date.now() + 86400000).toISOString(),
     },
   ]);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     getMyPatients()

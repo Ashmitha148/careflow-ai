@@ -8,14 +8,12 @@ import {
   Mic,
   MicOff,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getMyPatients } from "../services/patientApi";
 import { getPatientMedications } from "../services/clinicalApi";
 
 export default function VideoVerificationPage() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState("select"); // select, camera, recording, review, submitting, success, error
   const [stream, setStream] = useState(null);

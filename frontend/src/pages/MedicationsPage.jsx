@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Pill, Search, Plus, CheckCircle2, AlertTriangle, X, Clock, ShieldCheck } from "lucide-react";
+import { Pill, Plus, CheckCircle2, AlertTriangle, X, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getMyPatients } from "../services/patientApi";
 import { getPatientMedications, createMedication } from "../services/clinicalApi";

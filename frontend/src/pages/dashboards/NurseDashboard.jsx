@@ -35,7 +35,7 @@ export default function NurseDashboard() {
     ? patients.filter((p) => p.assignedNurseId === user?.id)
     : patients;
 
-  const { data: allTasks = [], isLoading } = useQuery({
+  const { data: allTasks = [] } = useQuery({
     queryKey: QK.nurseTasks(user?.id),
     queryFn: () => getTasksForNurse(user.id),
     enabled: Boolean(user?.id),
@@ -45,7 +45,6 @@ export default function NurseDashboard() {
   const tasks = availableTasks.filter(
     (t) => t.status === "PENDING" || t.status === "IN_PROGRESS",
   );
-  const loading = isLoading && allTasks.length === 0;
 
   async function handleAction(action, taskId) {
     try {

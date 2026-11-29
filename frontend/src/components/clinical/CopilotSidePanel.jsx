@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Bot, FileSearch, FileText, Languages, MessageCircle, X, Sparkles, User, Activity } from "lucide-react";
 import { useStore } from "../../store/useStore";
-import { useAuth } from "../../context/AuthContext";
 import {
   askTimelineQuestion,
   getPatientSummary,
@@ -25,7 +24,6 @@ const QUICK_QUESTIONS = [
 
 export default function CopilotSidePanel() {
   const { isCopilotOpen, toggleCopilot, selectedPatientId, setSelectedPatientId } = useStore();
-  const { user } = useAuth();
   const [tab, setTab] = useState("qa");
 
   const [question, setQuestion] = useState("");

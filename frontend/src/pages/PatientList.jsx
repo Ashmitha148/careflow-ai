@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePatients } from "../services/patientHooks";
 import { useNavigate } from "react-router-dom";
-import { Search, ChevronRight, Activity, HeartPulse } from "lucide-react";
+import { Search, ChevronRight } from "lucide-react";
 import { MOCK_PATIENTS } from "../services/mockDemoData";
 import { useStore } from "../store/useStore";
 

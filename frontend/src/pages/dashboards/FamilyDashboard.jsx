@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Bot, HeartHandshake, Users, ChevronRight } from "lucide-react";
+import { Bot, Users, ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useStore } from "../../store/useStore";
 import { usePatients } from "../../services/patientHooks";

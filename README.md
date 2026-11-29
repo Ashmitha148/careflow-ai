@@ -6,7 +6,7 @@
 [![Realtime](https://img.shields.io/badge/Realtime-STOMP%20WebSocket%20Bus-teal?style=flat)](docs/SYSTEM_DESIGN.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Event--Driven%20Outbox-purple?style=flat)](docs/SYSTEM_DESIGN.md)
 [![CI](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashmitha148/careflow-ai/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Backend%20Tests-50%20Passing%20(JaCoCo)-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
+[![Tests](https://img.shields.io/badge/Backend%20Tests-56%20Passing%20(JaCoCo)-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
 [![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-32%20Passing-brightgreen?style=flat)](https://github.com/Ashmitha148/careflow-ai/actions)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20Flyway%20V1--V12-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -33,7 +33,7 @@
 | **Distributed Asynchronous Delivery** | Transactional Outbox Pattern (`outbox_events` + background relay) | Guarantees atomic DB writes and at-least-once message delivery without distributed 2PC transaction locks. |
 | **Enterprise Token Security** | Dual-Token JWT (15m Access + 7d Sliding Refresh) + SHA-256 Token Families | Cryptographic reuse detection (Flyway V8) revokes compromised token families; Redis supports fast session blacklisting. |
 | **Resilience & AI Safety** | Resilience4j Circuit Breakers + Grounded Gemini Explainability Audit Trail | External LLM latency spikes trip circuits cleanly (<5ms local fallback); every AI insight logs exact timeline grounding citations in `ai_prompt_history`. |
-| **Schema Evolution & CI** | 50 Automated Backend Tests + 3 Frontend Tests + 12 Flyway Migrations + 6 ADRs | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
+| **Schema Evolution & CI** | 56 Automated Backend Tests (+1 Testcontainers Postgres) + 32 Frontend Tests + 12 Flyway Migrations | Deterministic schema evolution, JaCoCo code coverage, and documented architectural decision records. |
 
 ---
 

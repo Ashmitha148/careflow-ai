@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ClipboardList, CheckCircle2, Play, Clock, AlertCircle, Plus, Check } from "lucide-react";
+import { CheckCircle2, Play, Clock, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getTasks, startTask, completeTask } from "../services/taskApi";
 import { MOCK_TASKS } from "../services/mockDemoData";
@@ -14,7 +14,7 @@ const statusStyles = {
 export default function TasksPage() {
   const { user } = useAuth();
   const [tasks, setTasks] = useState(MOCK_TASKS);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [filter, setFilter] = useState("ALL");
 
   useEffect(() => {

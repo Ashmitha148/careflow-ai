@@ -526,19 +526,6 @@ api.interceptors.response.use(
       const refreshToken = localStorage.getItem("careflow_refresh_token");
 
       if (refreshToken) {
-        if (refreshToken.startsWith("demo-refresh-token")) {
-          return {
-            data: {
-              token: "demo-jwt-token-doctor",
-              refreshToken: "demo-refresh-token-doctor",
-            },
-            status: 200,
-            statusText: "OK",
-            headers: {},
-            config: originalRequest,
-          };
-        }
-
         try {
           const res = await axios.post(`${API_BASE_URL}/auth/refresh`, {
             refreshToken,

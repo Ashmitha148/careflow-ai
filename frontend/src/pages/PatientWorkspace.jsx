@@ -2,16 +2,12 @@ import {
   Activity,
   ArrowLeft,
   CalendarDays,
-  ChevronRight,
   Eye,
   FileText,
   HeartPulse,
   Pill,
   Stethoscope,
-  UserRound,
   CheckCircle2,
-  Clock,
-  Plus,
   X,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPendingTasksForNurse, getTasksForNurse } from "./taskApi";
+import { getTasksForNurse } from "./taskApi";
 
 export function useNurseTasks(nurseId) {
   const [tasks, setTasks] = useState([]);

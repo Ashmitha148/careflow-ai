@@ -5,7 +5,6 @@ import { MOCK_PATIENTS } from "./mockDemoData";
 export function usePatients(query = "") {
   const [patients, setPatients] = useState(MOCK_PATIENTS);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -19,7 +18,7 @@ export function usePatients(query = "") {
           setPatients(list.length > 0 ? list : MOCK_PATIENTS);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (active) {
           setPatients(MOCK_PATIENTS);
         }
@@ -43,7 +42,6 @@ export function usePatient(patientId) {
     return MOCK_PATIENTS.find((p) => p.id === patientId) || MOCK_PATIENTS[0];
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!patientId) {
